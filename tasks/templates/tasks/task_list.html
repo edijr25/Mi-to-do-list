@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Estadísticas</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Total:</strong> <span class="badge bg-primary">{{ total }}</span></p>
+                <p><strong>Completadas:</strong> <span class="badge bg-success">{{ completed }}</span></p>
+                <p><strong>Pendientes:</strong> <span class="badge bg-warning">{{ pending }}</span></p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros</h5>
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="mb-2">
+                        <input type="text" name="q" class="form-control" 
+                               placeholder="Buscar..." value="{{ query }}">
+                    </div>
+                    
+                    <div class="mb-2">
+                        <select name="priority" class="form-select">
+                            <option value="">Todas las prioridades</option>
+                            <option value="high">Alta</option>
+                            <option value="medium">Media</option>
+                            <option value="low">Baja</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="bi bi-search"></i> Filtrar
+                    </button>
+                    
+                    <a href="{% url 'task_list' %}" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="bi bi-eraser"></i> Limpiar filtros
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2><i class="bi bi-list-task"></i> Mis Tareas</h2>
+            <a href="{% url 'task_create' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Nueva Tarea
+            </a>
+        </div>
+        
+        {% for task in tasks %}
+            <div class="card mb-2 {% if task.completed %}bg-light{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">
+                                {% if task.completed %}
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                {% else %}
+                                    <i class="bi bi-circle text-secondary"></i>
+                                {% endif %}
+                                {{ task.title }}
+                                
+                                {% if task.priority == 'high' %}
+                                    <span class="badge bg-danger">Alta</span>
+                                {% elif task.priority == 'medium' %}
+                                    <span class="badge bg-warning text-dark">Media</span>
+                                {% else %}
+                                    <span class="badge bg-success">Baja</span>
+                                {% endif %}
+                            </h5>
+                            
+                            {% if task.description %}
+                                <p class="card-text text-muted">{{ task.description }}</p>
+                            {% endif %}
+                            
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> Creada: {{ task.created_date|date:"d/m/Y H:i" }}
+                                {% if task.due_date %}
+                                    | <i class="bi bi-clock"></i> Vence: {{ task.due_date|date:"d/m/Y H:i" }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        
+                        <div>
+                            <a href="{% url 'task_toggle' task.pk %}" class="btn btn-sm {% if task.completed %}btn-warning{% else %}btn-success{% endif %}">
+                                {% if task.completed %}
+                                    <i class="bi bi-arrow-return-left"></i>
+                                {% else %}
+                                    <i class="bi bi-check-lg"></i>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No hay tareas. ¡Crea una nueva!
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

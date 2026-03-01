@@ -1,0 +1,7 @@
+asgiref==3.8.1
+Django==6.0.2
+sqlparse==0.5.0
+tzdata==2024.1
+whitenoise==6.6.0  # Para archivos estáticos
+dj-database-url==2.1.0  # Opcional, para PostgreSQL
+psycopg2-binary==2.9.9  # Opcional, para PostgreSQL
